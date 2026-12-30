@@ -252,6 +252,8 @@ npm run setup
 npm test
 ```
 
+New here? Read [CONTRIBUTING.md](CONTRIBUTING.md) first; issues labelled [`good first issue`](https://github.com/leofdezzz/launch/labels/good%20first%20issue) are a good place to start.
+
 The tests film, cut and render real projects, and take a few minutes. Built with HyperFrames 0.10.79, puppeteer-core and xterm.js, with exact versions in [`skills/launch/package-lock.json`](skills/launch/package-lock.json).
 
 [MIT](LICENSE). Fonts and dependencies keep their own licences: [THIRD-PARTY.md](THIRD-PARTY.md).
