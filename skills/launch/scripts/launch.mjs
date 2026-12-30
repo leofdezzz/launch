@@ -82,7 +82,12 @@ const commands = {
       ['Terminal takes (python3, bash)', process.platform !== 'win32' && has('python3', ['-V']) && has('bash', ['--version']), process.platform === 'win32' ? 'use WSL, or import a .cast file' : 'install python3 and bash'],
       ['Network cut off while filming', process.platform === 'linux' && has('unshare', ['--map-current-user', '-n', 'true']), 'optional: only Linux with user namespaces has it', true],
     ];
-    for (const [name, ok, fix, optional] of rows) console.log(`${ok ? 'ok      ' : optional ? 'without ' : 'missing '} ${name}${ok ? '' : `: ${fix}`}`);
+    if (o.json) {
+      const checks = rows.map(([name, ok, fix, optional = false]) => ({ name, ok, fix, optional }));
+      console.log(JSON.stringify(checks, null, 2));
+    } else {
+      for (const [name, ok, fix, optional] of rows) console.log(`${ok ? 'ok      ' : optional ? 'without ' : 'missing '} ${name}${ok ? '' : `: ${fix}`}`);
+    }
     if (rows.some(([, ok, , optional]) => !ok && !optional)) process.exitCode = 1;
   },
   async scan() {

@@ -157,6 +157,24 @@ test('music: a file needs a licence, silence is allowed', (t) => {
   assert.equal(musicOf(ws, { music: { file: 'song.mp3', licence: 'CC0' } }).name, 'song.mp3');
 });
 
+test('doctor --json lists the same checks and keeps the exit code', async () => {
+  const { out, code } = await launch(ROOT, 'doctor', '--json');
+  const rows = JSON.parse(out);
+  assert.ok(rows.some((r) => r.optional) && rows.some((r) => !r.optional));
+  for (const { name, ok, fix, optional } of rows) {
+    assert.equal(typeof name, 'string');
+    assert.equal(typeof ok, 'boolean');
+    assert.equal(typeof fix, 'string');
+    assert.equal(typeof optional, 'boolean');
+  }
+  assert.equal(code, rows.some((r) => !r.ok && !r.optional) ? 1 : 0);
+  const plain = await launch(ROOT, 'doctor');
+  assert.equal(plain.code, code);
+  const lines = plain.out.trimEnd().split('\n');
+  assert.equal(lines.length, rows.length);
+  rows.forEach(({ name, ok, fix }, i) => assert.ok(lines[i].endsWith(ok ? name : `${name}: ${fix}`)));
+});
+
 test('new turns the kind of video into a starting point', async (t) => {
   const dir = project(t, { 'README.md': '# x' }), film = () => JSON.parse(readFileSync(join(dir, 'launch/film.json'), 'utf8'));
   assert.match((await launch(dir, 'new', '.', '--kind', 'opera')).out, /kind "opera" is unknown/);
